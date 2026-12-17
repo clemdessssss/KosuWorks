@@ -346,8 +346,11 @@ form:focus-within{box-shadow:0 0 0 3px rgba(168,116,58,.35)}
   <div class="wrap pre">
     <h2 class="reveal">Want to follow KosuWorks?</h2>
     <p class="s reveal">Leave your email to follow KosuWorks as it grows: new creations, prototypes, first production runs.</p>
-    <form id="form" class="reveal" action="https://formspree.io/f/mqpbbopj" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New KosuWorks sign-up">
+    <form id="form" class="reveal" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="96405ccd-b743-4781-9432-87a15d6b3f89">
+      <input type="hidden" name="subject" value="New KosuWorks sign-up">
+      <input type="hidden" name="from_name" value="KosuWorks website">
+      <input type="checkbox" name="botcheck" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <label for="email" class="sr">Your email</label>
       <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" required>
       <button class="btn" type="submit">I'm interested</button>
@@ -410,9 +413,8 @@ footer nav a{display:inline}
   vid.play && vid.play().catch(() => {});
 
   // ====== SIGN-UP ======
-  // To receive sign-ups: create a free form (Brevo, MailerLite or formspree.io)
-  // and paste its address here, e.g. 'https://formspree.io/f/abcdwxyz'
-  const FORM_ENDPOINT = 'https://formspree.io/f/mqpbbopj';
+  // Sign-ups are sent through Web3Forms (access key in the hidden "access_key" field of the form)
+  const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
   const form = document.getElementById('form'), msg = document.getElementById('msg');
   const show = t => { msg.textContent = t; };
   form.addEventListener('submit', async e => {
@@ -422,7 +424,8 @@ footer nav a{display:inline}
     const btn = form.querySelector('button'); btn.disabled = true; show('Sending…');
     try {
       const r = await fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      if (!r.ok) throw 0;
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || data.success === false) throw 0;
       form.reset(); show('Thank you! You will receive the next KosuWorks updates.');
     } catch { show('Sending failed. Please try again in a moment.'); }
     btn.disabled = false;
